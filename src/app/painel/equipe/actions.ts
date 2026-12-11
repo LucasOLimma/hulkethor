@@ -141,3 +141,116 @@ export async function setActive(_prev: TeamState, formData: FormData): Promise<T
   revalidatePath(`/painel/${motelId}`, "layout");
   return { success: active ? "Acesso reativado." : "Acesso desativado." };
 }
+
+// =====================================================================
+// CRIAR ACESSO COM SENHA (sem e-mail): o dono cria a conta na hora e passa
+// o e-mail e a senha para a pessoa. Util para comecar a usar e para
+// simulacoes, e nao depende do limite de e-mails do Supabase.
+// =====================================================================
+function checkPassword(pw: string): string | null {
+  if (pw.length < 8) return "A senha precisa ter pelo menos 8 caracteres.";
+  if (pw.length > 72) return "A senha pode ter no máximo 72 caracteres.";
+  if (!/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return "Use letras e números na senha.";
+  return null;
+}
+
+export async function createMemberWithPassword(_prev: TeamState, formData: FormData): Promise<TeamState> {
+  const motelId = text(formData, "motelId");
+  const email = text(formData, "email").toLowerCase();
+  const role = text(formData, "role");
+  const password = typeof formData.get("password") === "string" ? String(formData.get("password")) : "";
+  const mustChange = formData.get("mustChange") === "on";
+
+  if (!EMAIL_RE.test(email)) return { error: "Digite um e-mail válido." };
+  if (!isRole(role)) return { error: "Escolha um perfil." };
+  const pwError = checkPassword(password);
+  if (pwError) return { error: pwError };
+
+  // 1) So o dono ativo deste motel (conferido no banco).
+  const owner = await requireOwner(motelId);
+  if (!owner) return { error: MSG_SEM_PERMISSAO };
+
+  // 2) Cria a conta ja confirmada (nenhum e-mail e enviado).
+  const admin = createAdminClient();
+  const { data: created, error: createError } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { must_change_password: mustChange },
+  });
+  if (createError || !created?.user) {
+    if (createError?.code === "email_exists" || /already been registered/i.test(createError?.message ?? "")) {
+      return { error: "Este e-mail já tem uma conta no sistema. Use outro e-mail." };
+    }
+    if (createError?.code === "weak_password") return { error: "Senha fraca. Use uma senha mais longa, com letras e números." };
+    return { error: MSG_ERRO };
+  }
+
+  // 3) Liga a pessoa ao motel com a sessao do DONO (o RLS confere de novo).
+  const { error: insertError } = await owner.supabase
+    .from("motel_members")
+    .insert({ motel_id: motelId, user_id: created.user.id, role });
+  if (insertError) {
+    await admin.auth.admin.deleteUser(created.user.id);
+    return { error: MSG_ERRO };
+  }
+
+  await owner.supabase.rpc("log_audit", {
+    p_motel: motelId,
+    p_action: "membro_criado_com_senha",
+    p_details: { user_id: created.user.id, role, trocar_senha: mustChange },
+  });
+  revalidatePath(`/painel/${motelId}`, "layout");
+  return {
+    success: mustChange
+      ? `Acesso criado para ${email}. No primeiro login, a pessoa vai criar a própria senha.`
+      : `Acesso criado para ${email}.`,
+  };
+}
+
+// ---------- DEFINIR NOVA SENHA (para quem esqueceu) ----------
+// Por seguranca, o dono so troca a senha de quem trabalha APENAS neste
+// motel e nao e dono (assim ninguem toma a conta de alguem de outro motel).
+export async function resetMemberPassword(_prev: TeamState, formData: FormData): Promise<TeamState> {
+  const motelId = text(formData, "motelId");
+  const userId = text(formData, "userId");
+  const password = typeof formData.get("password") === "string" ? String(formData.get("password")) : "";
+  if (!isUuid(userId)) return { error: MSG_ERRO };
+  const pwError = checkPassword(password);
+  if (pwError) return { error: pwError };
+
+  const owner = await requireOwner(motelId);
+  if (!owner) return { error: MSG_SEM_PERMISSAO };
+  if (owner.userId === userId) return { error: "Para trocar a sua própria senha, use “Esqueci minha senha” na tela de login." };
+
+  // a pessoa precisa ser deste motel (conferido com a sessao do dono)
+  const { data: member } = await owner.supabase
+    .from("motel_members")
+    .select("role")
+    .eq("motel_id", motelId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!member) return { error: MSG_ERRO };
+  if (member.role === "dono") return { error: "A senha de outro proprietário não pode ser trocada por aqui. Ele deve usar “Esqueci minha senha”." };
+
+  const admin = createAdminClient();
+  const { data: others, error: othersError } = await admin
+    .from("motel_members")
+    .select("motel_id")
+    .eq("user_id", userId)
+    .neq("motel_id", motelId)
+    .limit(1);
+  if (othersError) return { error: MSG_ERRO };
+  if (others?.length) {
+    return { error: "Esta pessoa também tem acesso a outro estabelecimento. Ela mesma deve trocar a senha em “Esqueci minha senha”." };
+  }
+
+  const { error } = await admin.auth.admin.updateUserById(userId, {
+    password,
+    user_metadata: { must_change_password: true },
+  });
+  if (error) return { error: error.code === "weak_password" ? "Senha fraca. Use uma senha mais longa, com letras e números." : MSG_ERRO };
+
+  await owner.supabase.rpc("log_audit", { p_motel: motelId, p_action: "senha_redefinida_pelo_dono", p_details: { user_id: userId } });
+  return { success: "Senha definida. No próximo login, a pessoa vai criar uma senha nova." };
+}

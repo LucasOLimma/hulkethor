@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 // =====================================================================
@@ -83,4 +84,14 @@ export function can(role: Role) {
     reports: role === "dono",
     settings: true,
   };
+}
+
+/**
+ * Acesso criado pelo dono com "criar a propria senha no primeiro login":
+ * leva para a tela de criar senha antes de mostrar o painel. (O proxy.ts
+ * tambem confere; esta checagem cobre a entrada logo apos o login.)
+ */
+export async function requirePasswordSet() {
+  const { user } = await getSessionUser();
+  if (user?.user_metadata?.must_change_password === true) redirect("/redefinir-senha?primeiro=1");
 }

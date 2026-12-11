@@ -223,6 +223,19 @@ O botão **Sair** fica no painel.
 - Tudo usa a chave pública; quem pode alterar é decidido pelo banco (regra `suites_write`: só dono).
 - Suíte com reservas não pode ser excluída (o banco protege o histórico): desative-a.
 
+## Equipe: criar acesso com senha
+
+- Em **Equipe → Criar acesso com senha**, o dono cria a conta na hora, **sem enviar e-mail**: escolhe o e-mail,
+  o perfil (Proprietário, Recepção ou Camareira) e a senha (ou clica em "Gerar"). A tela mostra os dados para
+  passar à pessoa.
+- **"Criar a própria senha no primeiro login"** vem marcado: a pessoa entra com a senha recebida e precisa criar
+  uma só dela antes de usar o painel. A checagem fica no `proxy.ts` e no painel; a tela de login não muda.
+- **Nova senha:** o dono define uma nova senha para quem esqueceu, e a pessoa cria a dela no próximo login.
+  - Não vale para outro proprietário.
+  - Não vale para quem também tem acesso a outro estabelecimento. Nesses casos, a pessoa usa
+    "Esqueci minha senha".
+- O convite por e-mail continua existindo. O servidor de e-mail grátis do Supabase envia poucos e-mails por hora.
+
 ## Equipe (etapa 2): configuração extra
 
 1. Em `.env.local`, adicione a chave secreta **só para o servidor**:

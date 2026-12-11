@@ -70,8 +70,14 @@ export async function updatePassword(
   if (password !== confirm) return { error: "As duas senhas não são iguais." };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.updateUser({ password });
-  if (error) return { error: MSG_ERRO_GENERICO };
+  // tambem tira o aviso de "criar a propria senha no primeiro login"
+  const { error } = await supabase.auth.updateUser({ password, data: { must_change_password: false } });
+  if (error) {
+    if (error.code === "same_password") return { error: "A nova senha precisa ser diferente da atual." };
+    return { error: MSG_ERRO_GENERICO };
+  }
+  // renova a sessao para o aviso sair na hora (o token guarda os dados antigos)
+  await supabase.auth.refreshSession();
 
   redirect("/painel");
 }
