@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { motelInitials } from "@/lib/initials";
 import { redirect } from "next/navigation";
-import { getMyMotels, getSessionUser, ROLE_LABEL } from "@/lib/motel-access";
+import { getMyMotels, getSessionUser, requirePasswordSet, ROLE_LABEL } from "@/lib/motel-access";
 import { signOut } from "@/app/auth-actions";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/app/app-shell";
@@ -21,6 +21,7 @@ export default async function MeusEstabelecimentos({
   searchParams: Promise<{ lista?: string }>;
 }) {
   const { lista } = await searchParams;
+  await requirePasswordSet();
   const { supabase, user } = await getSessionUser();
   if (!user) redirect("/login");
 

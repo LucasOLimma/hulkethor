@@ -40,10 +40,10 @@ export async function proxy(request: NextRequest) {
   const loggedIn = Boolean(data?.claims?.sub);
   const { pathname } = request.nextUrl;
 
-  const redirectTo = (path: string) => {
+  const redirectTo = (path: string, search = "") => {
     const target = request.nextUrl.clone();
     target.pathname = path;
-    target.search = "";
+    target.search = search;
     const redirect = NextResponse.redirect(target);
     // leva junto os cookies renovados
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
@@ -55,6 +55,12 @@ export async function proxy(request: NextRequest) {
   }
   if (loggedIn && (pathname === "/" || matches(pathname, GUEST_ONLY))) {
     return redirectTo("/painel");
+  }
+  // Acesso criado pelo dono com "criar a propria senha no primeiro login":
+  // antes de usar o painel, a pessoa cria a senha dela.
+  const meta = (data?.claims as { user_metadata?: { must_change_password?: boolean } } | undefined)?.user_metadata;
+  if (loggedIn && meta?.must_change_password === true && matches(pathname, ["/painel"])) {
+    return redirectTo("/redefinir-senha", "?primeiro=1");
   }
   return response;
 }
