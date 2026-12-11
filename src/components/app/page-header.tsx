@@ -30,3 +30,16 @@ export function ComingSoon({ title, text }: { title: string; text: string }) {
     </div>
   );
 }
+
+// Cartao de numero simples (Relatorios, Clientes).
+export function StatCard({ value, label, sub }: { value: string; label: string; sub?: string }) {
+  return (
+    <div className="kpi2">
+      <div className="kpi2-main">
+        <strong>{value}</strong>
+        <span>{label}</span>
+        {sub && <small>{sub}</small>}
+      </div>
+    </div>
+  );
+}
