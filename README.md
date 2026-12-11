@@ -1,4 +1,7 @@
-# hulkethor — SaaS multi-motel
+# Eden — SaaS multi-motel
+
+> O aplicativo se chama **Eden**. O repositório e os projetos na Vercel/Supabase
+> continuam com o nome antigo (`hulkethor`), só o nome nas telas mudou.
 
 Etapa 1: login da equipe (Supabase Auth), saída, recuperação de senha e um painel
 que mostra o motel e o perfil (Dono, Recepção ou Camareira) de quem está logado.
