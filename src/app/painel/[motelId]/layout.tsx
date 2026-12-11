@@ -36,6 +36,7 @@ export default async function MotelLayout({
         ] as NavItem[])
       : []),
     { href: `${base}/limpeza`, label: "Limpeza", icon: "limpeza" },
+    { href: `${base}/manutencao`, label: "Manutenção", icon: "manutencao" },
     { href: `${base}/estoque`, label: "Estoque", icon: "estoque" },
     ...(perm.team ? ([{ href: `${base}/equipe`, label: "Equipe", icon: "equipe" }] as NavItem[]) : []),
     ...(perm.reports
@@ -51,10 +52,18 @@ export default async function MotelLayout({
   // Sininho: alertas reais do estoque (abaixo do minimo, negativo, validade).
   // Se o 04_estoque.sql ainda nao foi rodado, a funcao nao existe: sem avisos.
   // + suites aguardando limpeza / com problema (05_operacao.sql; sem ele, nada).
-  const [{ data: alertRows }, { data: taskRows }, { data: suiteRows }] = await Promise.all([
+  // + chamados de manutencao URGENTES em aberto (12_manutencao.sql; sem ele, nada).
+  const [{ data: alertRows }, { data: taskRows }, { data: suiteRows }, { data: urgentRows }] = await Promise.all([
     ctx.supabase.rpc("stock_alerts", { p_motel: ctx.motel.id }),
     ctx.supabase.from("housekeeping_tasks").select("id, suite_id, status").eq("motel_id", ctx.motel.id).in("status", ["aguardando", "problema"]),
     ctx.supabase.from("suites").select("id, number").eq("motel_id", ctx.motel.id),
+    ctx.supabase
+      .from("maintenance_tickets")
+      .select("id, suite_id, place, title")
+      .eq("motel_id", ctx.motel.id)
+      .eq("priority", "urgente")
+      .in("status", ["aberto", "em_andamento"])
+      .limit(20),
   ]);
   const suiteNumber = new Map((suiteRows ?? []).map((s) => [s.id as string, s.number as string]));
   const taskNotices: Notice[] = (taskRows ?? []).map((t) => ({
@@ -76,7 +85,14 @@ export default async function MotelLayout({
     href: `${base}/estoque`,
     tone: a.kind === "negativo" || a.kind === "vencido" ? "bad" : "warn",
   }));
-  const notices = [...taskNotices, ...stockNotices];
+  const urgentNotices: Notice[] = (urgentRows ?? []).map((t) => ({
+    id: `mt-${t.id}`,
+    title: `Conserto urgente: ${t.suite_id ? `Suíte ${suiteNumber.get(t.suite_id as string) ?? ""}` : (t.place as string)}`,
+    text: t.title as string,
+    href: `${base}/manutencao`,
+    tone: "bad",
+  }));
+  const notices = [...urgentNotices, ...taskNotices, ...stockNotices];
 
   return (
     <AppShell

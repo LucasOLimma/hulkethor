@@ -1741,3 +1741,27 @@ button.secondary:disabled { opacity: 0.6; cursor: wait; }
 .erase-form { display: grid; gap: 12px; margin-top: 12px; max-width: 620px; }
 .btn-danger { justify-self: start; padding: 10px 18px; border-radius: 10px; border: 1px solid rgba(224, 122, 95, 0.5); background: rgba(224, 122, 95, 0.12); color: #f0a48f; font-weight: 650; cursor: pointer; }
 .btn-danger:disabled { opacity: 0.6; cursor: wait; }
+
+/* ---------- Manutencao ---------- */
+.mt-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: end; }
+.mt-form .mt-wide, .mt-form .mt-prio, .mt-form .alert { grid-column: 1 / -1; }
+.mt-form > .btn-gold { justify-self: start; }
+.mt-form .mt-prio { border: 0; padding: 0; margin: 0; display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.mt-form .mt-prio legend { width: 100%; }
+.mt-prio legend { font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+.mt-form .mt-chip { flex: none; width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); font-size: 0.86rem; cursor: pointer; }
+.mt-chip input { accent-color: #d4a85a; }
+.mt-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.mt-card { border: 1px solid var(--border); border-left-width: 4px; border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; background: var(--surface); }
+.mt-card.pr-urgente { border-left-color: #e07a5f; }
+.mt-card.pr-normal { border-left-color: #d4a85a; }
+.mt-card.pr-baixa { border-left-color: var(--border); }
+.mt-card h3 { margin: 0; font-size: 1rem; }
+.mt-pill { flex: none; font-size: 0.74rem; font-weight: 650; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.mt-pill.c-urgente { background: rgba(224, 122, 95, 0.16); color: #f0a48f; }
+.mt-pill.c-normal { background: rgba(212, 168, 90, 0.18); color: #f0cf8f; }
+.mt-status { margin: 0; font-size: 0.82rem; color: var(--muted); }
+.mt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.mt-resolve { display: grid; gap: 8px; }
+.data-table td.wrap { white-space: normal; min-width: 180px; }
+@media (max-width: 700px) { .mt-form { grid-template-columns: 1fr; } }
