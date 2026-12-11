@@ -77,6 +77,10 @@ export default async function MotelLayout({
   }));
   const notices = [...taskNotices, ...stockNotices];
 
+  // Motel de demonstracao (10_motel_demonstracao.sql; sem ele, a consulta falha e nada aparece).
+  const { data: demoRow } = await ctx.supabase.from("motels").select("is_demo").eq("id", ctx.motel.id).maybeSingle();
+  const isDemo = Boolean(demoRow?.is_demo);
+
   return (
     <AppShell
       notices={notices}
@@ -88,6 +92,16 @@ export default async function MotelLayout({
       {/* key = motel: ao trocar de estabelecimento, tudo que esta na tela e
           recriado do zero (nenhum formulario/mensagem do motel anterior fica). */}
       <div key={ctx.motel.id} className="app-content">
+        {isDemo && (
+          <p className="demo-banner" role="note">
+            <strong>Motel de demonstração</strong> — todos os dados aqui são fictícios.
+            {ctx.isOwner && (
+              <>
+                {" "}Para apagar, vá em <a href={`${base}/configuracoes`}>Configurações</a>.
+              </>
+            )}
+          </p>
+        )}
         {children}
       </div>
     </AppShell>

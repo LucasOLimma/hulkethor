@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireMotel } from "@/lib/motel-access";
 import { PageHeader } from "@/components/app/page-header";
 import { CancelHoursForm } from "./cancel-form";
+import { DeleteDemoForm } from "@/app/painel/demo/demo-forms";
 
 export const dynamic = "force-dynamic";
 
@@ -31,9 +32,23 @@ export default async function ConfiguracoesPage({ params }: { params: Promise<{ 
     .maybeSingle();
   const cancelHours = !cErr && c ? Number(c.client_cancel_hours) : null;
 
+  // motel de demonstracao (10_motel_demonstracao.sql; sem ele, nao aparece)
+  const { data: demoRow } = await ctx.supabase.from("motels").select("is_demo").eq("id", ctx.motel.id).maybeSingle();
+  const isDemo = Boolean(demoRow?.is_demo);
+
   return (
     <>
       <PageHeader title="Configurações" subtitle="Valores atuais deste estabelecimento." />
+      {isDemo && ctx.isOwner && (
+        <div className="content-card">
+          <h2 className="card-title">Apagar motel de demonstração</h2>
+          <p>
+            Apaga este motel de demonstração inteiro: suítes, fotos, estoque, reservas, limpezas e turnos. Seus motéis
+            reais não são afetados. Não dá para desfazer, mas você pode criar outro na tela Meus estabelecimentos.
+          </p>
+          <DeleteDemoForm motelId={ctx.motel.id} />
+        </div>
+      )}
       {cancelHours !== null && (
         <div className="content-card">
           <h2 className="card-title">Reservas pelo site</h2>
