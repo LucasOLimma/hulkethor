@@ -1694,6 +1694,27 @@ button.secondary:disabled { opacity: 0.6; cursor: wait; }
   .board-cell-head strong { font-size: 1.25rem; }
 }
 
+/* ---------- equipe: criar acesso com senha ---------- */
+.pw-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.pw-row .text-input { flex: 1 1 220px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.access-card { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(80, 170, 110, 0.5); background: rgba(80, 170, 110, 0.1); }
+.access-card code { font-size: 0.95rem; color: var(--text); background: rgba(0, 0, 0, 0.25); padding: 1px 6px; border-radius: 6px; }
+.access-card small { color: var(--muted); }
+.reset-form { display: flex; flex-direction: column; gap: 8px; flex-basis: 100%; }
+.invite-form .check-row { margin: 8px 0; }
+
+/* ---------- administracao da plataforma ---------- */
+.admin-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 860px; }
+.admin-fieldset { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px 14px; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.admin-fieldset legend { padding: 0 6px; font-weight: 600; font-size: 0.9rem; }
+.admin-label { display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; color: var(--muted); }
+.admin-label .text-input { color: var(--text); }
+.admin-hint { color: var(--muted); font-size: 0.8rem; overflow-wrap: anywhere; }
+.admin-optional { font-size: 0.75rem; opacity: 0.8; }
+.admin-radios { display: flex; flex-direction: column; gap: 6px; }
+.admin-form .check-row { margin: 0; }
+.select-admin-link { font-size: 0.88rem; }
+
 /* ---------- motel de demonstracao ---------- */
 .demo-badge { background: rgba(224, 178, 90, 0.18); color: #f0cf8f; }
 .demo-banner {

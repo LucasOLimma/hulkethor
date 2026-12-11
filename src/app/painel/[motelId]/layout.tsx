@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { can, getMyMotels, requireMotel } from "@/lib/motel-access";
+import { can, getMyMotels, requireMotel, requirePasswordSet } from "@/lib/motel-access";
 import { AppShell, type NavItem, type Notice } from "@/components/app/app-shell";
 import { ALERT_LABEL, LOCATION_LABEL, formatDateBR, formatQty, readAlerts } from "@/lib/stock";
 
@@ -16,6 +16,7 @@ export default async function MotelLayout({
   params: Promise<{ motelId: string }>;
 }) {
   const { motelId } = await params;
+  await requirePasswordSet();
   const ctx = await requireMotel(motelId);
   if (!ctx) notFound();
 

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/app/page-header";
 import { requireOwner, ROLE_LABEL, ROLES, isRole, type Role } from "@/app/painel/equipe/team";
-import { InviteForm, MemberRow } from "./team-forms";
+import { CreateAccessForm, InviteForm, MemberRow } from "./team-forms";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +50,16 @@ export default async function TeamPage({ params }: { params: Promise<{ motelId: 
       <PageHeader title="Equipe" subtitle="Quem acessa este estabelecimento e com qual perfil." />
       <div className="content-card">
         <section className="section first">
-          <h2 className="section-title">Convidar pessoa</h2>
+          <h2 className="section-title">Criar acesso com senha</h2>
+          <p className="section-help">
+            A conta é criada na hora, sem e-mail. Você escolhe o perfil (Proprietário, Recepção ou Camareira) e passa o
+            e-mail e a senha para a pessoa. Cada pessoa tem o próprio acesso.
+          </p>
+          <CreateAccessForm motelId={motelId} roleOptions={roleOptions} />
+        </section>
+
+        <section className="section">
+          <h2 className="section-title">Ou convidar por e-mail</h2>
           <p className="section-help">A pessoa recebe um e-mail com um link para criar a própria senha.</p>
           <InviteForm motelId={motelId} roleOptions={roleOptions} />
         </section>

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { motelInitials } from "@/lib/initials";
 import { redirect } from "next/navigation";
-import { getMyMotels, getSessionUser, ROLE_LABEL } from "@/lib/motel-access";
+import { getMyMotels, getSessionUser, requirePasswordSet, ROLE_LABEL } from "@/lib/motel-access";
 import { signOut } from "@/app/auth-actions";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/app/app-shell";
+import { requirePlatformAdmin } from "@/lib/platform";
 import { CreateDemoButton } from "./demo/demo-forms";
 
 // Nao guardar em cache: cada pessoa ve so os seus estabelecimentos.
@@ -22,8 +23,12 @@ export default async function MeusEstabelecimentos({
   searchParams: Promise<{ lista?: string }>;
 }) {
   const { lista } = await searchParams;
+  await requirePasswordSet();
   const { supabase, user } = await getSessionUser();
   if (!user) redirect("/login");
+
+  // Dono da plataforma (SQL 10): ve o link da Administracao da plataforma.
+  const platformAdmin = Boolean(await requirePlatformAdmin());
 
   let motels: Awaited<ReturnType<typeof getMyMotels>> = [];
   let loadError = false;
@@ -35,7 +40,7 @@ export default async function MeusEstabelecimentos({
 
   // Um estabelecimento so: vai direto ao painel dele. "?lista=1" mostra a
   // lista mesmo assim (link "Meus estabelecimentos" no painel).
-  if (!loadError && motels.length === 1 && !lista) redirect(`/painel/${motels[0].id}`);
+  if (!loadError && motels.length === 1 && !lista && !platformAdmin) redirect(`/painel/${motels[0].id}`);
 
   // Quantidade de suites por motel (RLS: so de motéis em que a pessoa e membro).
   const counts = new Map<string, { total: number; active: number }>();
@@ -87,6 +92,11 @@ export default async function MeusEstabelecimentos({
           </span>
         </span>
         <div className="select-user">
+          {platformAdmin && (
+            <Link href="/admin" className="btn-ghost select-admin-link">
+              Administração da plataforma
+            </Link>
+          )}
           <span className="select-email">{user.email}</span>
           <form action={signOut}>
             <button type="submit" className="btn-ghost">

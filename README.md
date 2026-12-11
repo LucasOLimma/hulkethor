@@ -94,6 +94,22 @@ Fluxo: **login → Meus estabelecimentos (`/painel`) → painel do motel (`/pain
   ocupadas agora ÷ suítes ativas. Clientes, Promoções e Relatórios aparecem como "Em desenvolvimento"
   porque o banco ainda não tem esses dados.
 
+## Administração da plataforma (dono da plataforma)
+
+- `/admin` (só para quem está em `platform_admins`; para os outros a página não existe). Requer
+  `supabase/10_admin_plataforma.sql` e o passo final dele com o seu e-mail.
+- **Cadastrar novo motel:** nome, endereço da página (`/m/...`, preenchido sozinho a partir do nome), endereço e CNPJ
+  opcionais, e o e-mail do proprietário.
+  - **Criar com senha** (padrão): a conta é criada na hora e a tela mostra a senha para passar ao proprietário; com
+    "criar a própria senha no primeiro login" marcado, ele troca a senha ao entrar.
+  - **Convite por e-mail:** o proprietário recebe o link para criar a senha.
+  - Se o e-mail **já tem conta** (ex.: dono de outro motel), a mesma conta vira dona deste motel também; a senha dela não muda.
+  - Se algo falhar (ex.: endereço de página repetido), a conta criada é desfeita: nada fica pela metade.
+- **Motéis cadastrados:** lista de todos, com suítes, pessoas e donos.
+- O link "Administração da plataforma" aparece em **Meus estabelecimentos** só para o dono da plataforma.
+- Usa a chave secreta (`SUPABASE_SECRET_KEY`) só para criar a conta do proprietário, e só depois de o banco confirmar
+  que quem pediu é dono da plataforma.
+
 ## Telas
 
 | Endereço | O que faz |
@@ -104,6 +120,7 @@ Fluxo: **login → Meus estabelecimentos (`/painel`) → painel do motel (`/pain
 | `/auth/convite` | Destino do link do e-mail de convite. Abre a sessão e leva para `/redefinir-senha`. |
 | `/redefinir-senha` | Criar a nova senha (só com sessão aberta). |
 | `/painel` | Meus estabelecimentos (seleção do motel). |
+| `/admin` | **Só para o dono da plataforma:** cadastrar motel + proprietário e ver todos os motéis. |
 | `/painel/suites/[id do motel]` | Suítes do motel. Toda a equipe vê; **só o dono** cria, edita, ativa/desativa e exclui. |
 | `/demo/suite-3d` | **Suíte demonstrativa em 3D** (pública, sem login): girar 360°, zoom, ângulos prontos, pontos de interesse, climas de luz. |
 | `/painel/equipe/[id do motel]` | **Só para o dono:** convidar pessoas, trocar perfil, desativar/reativar. |
@@ -237,6 +254,19 @@ próprio projeto, não fotos de um motel real.
 - Itens ficam em `suites.items` (lista de textos).
 - Tudo usa a chave pública; quem pode alterar é decidido pelo banco (regra `suites_write`: só dono).
 - Suíte com reservas não pode ser excluída (o banco protege o histórico): desative-a.
+
+## Equipe: criar acesso com senha
+
+- Em **Equipe → Criar acesso com senha**, o dono cria a conta na hora, **sem enviar e-mail**: escolhe o e-mail,
+  o perfil (Proprietário, Recepção ou Camareira) e a senha (ou clica em "Gerar"). A tela mostra os dados para
+  passar à pessoa.
+- **"Criar a própria senha no primeiro login"** vem marcado: a pessoa entra com a senha recebida e precisa criar
+  uma só dela antes de usar o painel. A checagem fica no `proxy.ts` e no painel; a tela de login não muda.
+- **Nova senha:** o dono define uma nova senha para quem esqueceu, e a pessoa cria a dela no próximo login.
+  - Não vale para outro proprietário.
+  - Não vale para quem também tem acesso a outro estabelecimento. Nesses casos, a pessoa usa
+    "Esqueci minha senha".
+- O convite por e-mail continua existindo. O servidor de e-mail grátis do Supabase envia poucos e-mails por hora.
 
 ## Equipe (etapa 2): configuração extra
 
