@@ -5,6 +5,7 @@ import { getMyMotels, getSessionUser, requirePasswordSet, ROLE_LABEL } from "@/l
 import { signOut } from "@/app/auth-actions";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/app/app-shell";
+import { requirePlatformAdmin } from "@/lib/platform";
 
 // Nao guardar em cache: cada pessoa ve so os seus estabelecimentos.
 export const dynamic = "force-dynamic";
@@ -25,6 +26,9 @@ export default async function MeusEstabelecimentos({
   const { supabase, user } = await getSessionUser();
   if (!user) redirect("/login");
 
+  // Dono da plataforma (SQL 10): ve o link da Administracao da plataforma.
+  const platformAdmin = Boolean(await requirePlatformAdmin());
+
   let motels: Awaited<ReturnType<typeof getMyMotels>> = [];
   let loadError = false;
   try {
@@ -35,7 +39,7 @@ export default async function MeusEstabelecimentos({
 
   // Um estabelecimento so: vai direto ao painel dele. "?lista=1" mostra a
   // lista mesmo assim (link "Meus estabelecimentos" no painel).
-  if (!loadError && motels.length === 1 && !lista) redirect(`/painel/${motels[0].id}`);
+  if (!loadError && motels.length === 1 && !lista && !platformAdmin) redirect(`/painel/${motels[0].id}`);
 
   // Quantidade de suites por motel (RLS: so de motéis em que a pessoa e membro).
   const counts = new Map<string, { total: number; active: number }>();
@@ -66,6 +70,11 @@ export default async function MeusEstabelecimentos({
           </span>
         </span>
         <div className="select-user">
+          {platformAdmin && (
+            <Link href="/admin" className="btn-ghost select-admin-link">
+              Administração da plataforma
+            </Link>
+          )}
           <span className="select-email">{user.email}</span>
           <form action={signOut}>
             <button type="submit" className="btn-ghost">
