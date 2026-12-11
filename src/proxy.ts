@@ -7,7 +7,7 @@ import { getSupabaseEnv } from "@/lib/supabase/env";
 // 2) Quem nao esta logado e tenta abrir uma pagina protegida vai para /login.
 // 3) Quem ja esta logado e abre /login vai direto para /painel.
 
-const PROTECTED = ["/painel", "/redefinir-senha"];
+const PROTECTED = ["/painel", "/admin", "/redefinir-senha"];
 const GUEST_ONLY = ["/login", "/esqueci-senha"];
 
 function matches(pathname: string, list: string[]) {
@@ -59,7 +59,7 @@ export async function proxy(request: NextRequest) {
   // Acesso criado pelo dono com "criar a propria senha no primeiro login":
   // antes de usar o painel, a pessoa cria a senha dela.
   const meta = (data?.claims as { user_metadata?: { must_change_password?: boolean } } | undefined)?.user_metadata;
-  if (loggedIn && meta?.must_change_password === true && matches(pathname, ["/painel"])) {
+  if (loggedIn && meta?.must_change_password === true && matches(pathname, ["/painel", "/admin"])) {
     return redirectTo("/redefinir-senha", "?primeiro=1");
   }
   return response;

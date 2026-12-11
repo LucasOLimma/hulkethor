@@ -102,3 +102,15 @@ Correção do envio de fotos: o Storage do Supabase lê de volta o arquivo recé
 **leitura** na pasta `suite-photos`, o envio era recusado. Cria essa regra só para a equipe do motel dono da pasta
 (enviar e apagar continuam só com o dono). Não altera dados; pode rodar de novo. Quem instalar do zero já recebe
 essa regra no 07.
+
+## 10_admin_plataforma.sql (precisa do 01)
+
+**Administração da plataforma** (`/admin`): o dono da plataforma cadastra um motel novo e o proprietário pelo site,
+sem SQL. Só acrescenta; pode rodar de novo. O fim mostra como desfazer.
+- `platform_admins`: quem é dono da plataforma. Ninguém entra nela pelo site, só pelo SQL Editor (passo final do arquivo,
+  com o seu e-mail).
+- `platform_create_motel(...)`: cria o motel, as configurações e liga a conta do proprietário como **dono**; registra em
+  `audit_logs`. Confere no banco se quem chama é dono da plataforma. As categorias de estoque (04) e a lista de
+  conferência do turno (06) são criadas pelos gatilhos que já existem.
+- `platform_motels()`: lista resumida de todos os motéis (suítes, pessoas, donos), sem nenhum dado de hóspede.
+- O dono da plataforma **não** vira membro dos motéis: não vê reservas, caixa nem estoque de ninguém.
