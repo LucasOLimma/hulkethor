@@ -10,7 +10,7 @@ import { MSG_SEM_PERMISSAO, friendlyDbError } from "@/lib/action-errors";
 import { DEMO_PHOTOS, DEMO_PHOTOS_BY_SUITE } from "./photos";
 
 // =====================================================================
-// MOTEL DE DEMONSTRACAO (10_motel_demonstracao.sql)
+// MOTEL DE DEMONSTRACAO (11_motel_demonstracao.sql)
 //
 // Criar: o banco cria um motel NOVO, separado e marcado como demonstracao,
 // ja preenchido (suites, estoque, kits, reservas, limpezas). Depois, aqui,
@@ -24,7 +24,7 @@ import { DEMO_PHOTOS, DEMO_PHOTOS_BY_SUITE } from "./photos";
 
 export type DemoState = { error?: string; success?: string; motelId?: string } | undefined;
 
-const MSG_SEM_SQL = "O motel de demonstração ainda não foi ativado no banco. Rode o arquivo supabase/10_motel_demonstracao.sql.";
+const MSG_SEM_SQL = "O motel de demonstração ainda não foi ativado no banco. Rode o arquivo supabase/11_motel_demonstracao.sql.";
 
 /** Le a foto do disco (vai junto no servidor; ver next.config.ts) ou, se nao der, pelo proprio site. */
 async function loadPhoto(file: string): Promise<Blob | null> {

@@ -32,7 +32,7 @@ export default async function ConfiguracoesPage({ params }: { params: Promise<{ 
     .maybeSingle();
   const cancelHours = !cErr && c ? Number(c.client_cancel_hours) : null;
 
-  // motel de demonstracao (10_motel_demonstracao.sql; sem ele, nao aparece)
+  // motel de demonstracao (11_motel_demonstracao.sql; sem ele, nao aparece)
   const { data: demoRow } = await ctx.supabase.from("motels").select("is_demo").eq("id", ctx.motel.id).maybeSingle();
   const isDemo = Boolean(demoRow?.is_demo);
 

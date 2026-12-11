@@ -1,7 +1,7 @@
 -- =====================================================================
--- ETAPA 10 | Motel de DEMONSTRACAO (para apresentar o sistema)
+-- ETAPA 11 | Motel de DEMONSTRACAO (para apresentar o sistema)
 --
--- PRE-REQUISITO: 01 ao 09 ja executados.
+-- PRE-REQUISITO: 01 ao 10 ja executados.
 --
 -- O QUE FAZ:
 --   * O proprietario clica em "Criar motel de demonstracao" (tela Meus

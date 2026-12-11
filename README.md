@@ -199,7 +199,7 @@ O botão **Sair** fica no painel.
 
 ## Motel de demonstração (para apresentar o sistema)
 
-Requer `supabase/10_motel_demonstracao.sql`. Sem ele, o botão simplesmente não aparece.
+Requer `supabase/11_motel_demonstracao.sql`. Sem ele, o botão simplesmente não aparece.
 
 1. Entre como **proprietário** e abra **Meus estabelecimentos** (`/painel?lista=1`).
 2. No fim da página, clique em **Criar motel de demonstração** e confirme. Leva alguns segundos.

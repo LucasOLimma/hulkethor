@@ -103,7 +103,7 @@ Correção do envio de fotos: o Storage do Supabase lê de volta o arquivo recé
 (enviar e apagar continuam só com o dono). Não altera dados; pode rodar de novo. Quem instalar do zero já recebe
 essa regra no 07.
 
-## 10_motel_demonstracao.sql (precisa do 01 ao 09 antes)
+## 11_motel_demonstracao.sql (precisa do 01 ao 10 antes)
 
 **Motel de demonstração** para apresentar o sistema. Rode o arquivo inteiro de uma vez; pode rodar de novo. O fim mostra
 como desfazer.

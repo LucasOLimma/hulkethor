@@ -77,7 +77,7 @@ export default async function MotelLayout({
   }));
   const notices = [...taskNotices, ...stockNotices];
 
-  // Motel de demonstracao (10_motel_demonstracao.sql; sem ele, a consulta falha e nada aparece).
+  // Motel de demonstracao (11_motel_demonstracao.sql; sem ele, a consulta falha e nada aparece).
   const { data: demoRow } = await ctx.supabase.from("motels").select("is_demo").eq("id", ctx.motel.id).maybeSingle();
   const isDemo = Boolean(demoRow?.is_demo);
 

@@ -55,7 +55,7 @@ export default async function MeusEstabelecimentos({
     }
   }
 
-  // Motel de demonstracao (10_motel_demonstracao.sql). Sem o arquivo rodado,
+  // Motel de demonstracao (11_motel_demonstracao.sql). Sem o arquivo rodado,
   // a consulta falha e a tela segue como antes, sem o botao.
   let demoIds = new Set<string>();
   let demoReady = false;
