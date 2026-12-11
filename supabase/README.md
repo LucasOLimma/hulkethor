@@ -114,3 +114,14 @@ sem SQL. Só acrescenta; pode rodar de novo. O fim mostra como desfazer.
   conferência do turno (06) são criadas pelos gatilhos que já existem.
 - `platform_motels()`: lista resumida de todos os motéis (suítes, pessoas, donos), sem nenhum dado de hóspede.
 - O dono da plataforma **não** vira membro dos motéis: não vê reservas, caixa nem estoque de ninguém.
+
+## 12_manutencao.sql (precisa do 01 ao 05)
+
+**Manutenção**: chamados de conserto de uma suíte ou de uma área comum (garagem, recepção...). Só acrescenta; pode
+rodar de novo. O fim mostra como desfazer.
+- `maintenance_tickets`: o chamado (onde, o que quebrou, prioridade, situação, quem resolveu, o que fez, quanto custou).
+  Regra RLS: **toda a equipe do motel vê** (não tem dado de hóspede); ninguém grava direto na tabela.
+- `maintenance_open`: qualquer pessoa da equipe abre (clique duplo não duplica).
+- `maintenance_start` / `maintenance_resolve`: só **Recepção e Proprietário** assumem e resolvem (com custo).
+- `maintenance_cancel`: o Proprietário cancela; quem abriu também, enquanto ninguém assumiu.
+- Tudo fica registrado em `audit_logs`. Teste do banco: `tests/sql/12_manutencao.test.sql` (rodar só num banco de teste).
