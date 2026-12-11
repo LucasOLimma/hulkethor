@@ -6,6 +6,7 @@ import { signOut } from "@/app/auth-actions";
 import { BRAND } from "@/lib/brand";
 import { BrandMark } from "@/components/app/app-shell";
 import { requirePlatformAdmin } from "@/lib/platform";
+import { CreateDemoButton } from "./demo/demo-forms";
 
 // Nao guardar em cache: cada pessoa ve so os seus estabelecimentos.
 export const dynamic = "force-dynamic";
@@ -58,6 +59,27 @@ export default async function MeusEstabelecimentos({
       counts.set(row.motel_id as string, c);
     }
   }
+
+  // Motel de demonstracao (11_motel_demonstracao.sql). Sem o arquivo rodado,
+  // a consulta falha e a tela segue como antes, sem o botao.
+  let demoIds = new Set<string>();
+  let demoReady = false;
+  if (motels.length) {
+    const { data, error } = await supabase
+      .from("motels")
+      .select("id, is_demo")
+      .in(
+        "id",
+        motels.map((m) => m.id),
+      );
+    if (!error) {
+      demoReady = true;
+      demoIds = new Set((data ?? []).filter((r) => r.is_demo).map((r) => r.id as string));
+    }
+  }
+  // So o proprietario (dono de um motel real) ve o botao.
+  const ownsRealMotel = motels.some((m) => m.role === "dono" && !demoIds.has(m.id));
+  const demoOwned = motels.some((m) => m.role === "dono" && demoIds.has(m.id));
 
   return (
     <div className="select-page">
@@ -117,6 +139,7 @@ export default async function MeusEstabelecimentos({
                     <div className="motel-card-head">
                       <h2>{m.name}</h2>
                       <span className="role-badge">{ROLE_LABEL[m.role]}</span>
+                      {demoIds.has(m.id) && <span className="role-badge demo-badge">Demonstração</span>}
                     </div>
                     <dl className="motel-facts">
                       <div>
@@ -147,6 +170,8 @@ export default async function MeusEstabelecimentos({
             })}
           </ul>
         )}
+
+        {demoReady && ownsRealMotel && <CreateDemoButton exists={demoOwned} />}
       </main>
     </div>
   );

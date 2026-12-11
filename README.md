@@ -214,6 +214,21 @@ O botão **Sair** fica no painel.
   cada 20 s e ao voltar para a aba.
 - **Privacidade:** sem nome, código ou valor do hóspede, sem câmeras e sem sensores.
 
+## Motel de demonstração (para apresentar o sistema)
+
+Requer `supabase/11_motel_demonstracao.sql`. Sem ele, o botão simplesmente não aparece.
+
+1. Entre como **proprietário** e abra **Meus estabelecimentos** (`/painel?lista=1`).
+2. No fim da página, clique em **Criar motel de demonstração** e confirme. Leva alguns segundos.
+3. O sistema cria um motel **separado**, chamado "Motel Demonstração", e abre o painel dele. Ele já vem com:
+   suítes com fotos, produtos no estoque, kit padrão de cada categoria, reservas (passadas, de agora e futuras),
+   limpezas e um turno fechado. Uma faixa dourada no topo lembra que os dados são fictícios.
+4. **Para apagar:** dentro do motel de demonstração, vá em **Configurações → Apagar motel de demonstração**, digite
+   `APAGAR` e confirme. Some tudo dele (inclusive as fotos). Dá para criar outro depois.
+
+Seus motéis reais **não são alterados** em nenhum momento. As fotos (`public/demo/fotos`) são imagens da suíte 3D do
+próprio projeto, não fotos de um motel real.
+
 ## Visualizador 3D (suíte demonstrativa realista)
 
 - **Página:** `/demo/suite-3d` (pública). `?qualidade=rapida` força o modo leve.

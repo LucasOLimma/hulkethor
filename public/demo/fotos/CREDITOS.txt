@@ -1,0 +1,3 @@
+Fotos do motel de demonstracao: imagens da suite 3D do proprio projeto (/demo/suite-3d),
+feitas com modelos, texturas e HDRI da Poly Haven (CC0, dominio publico) — ver public/suite3d/CREDITOS.txt.
+Sao ilustrativas: nao sao fotos de um motel real.

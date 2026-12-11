@@ -1714,3 +1714,20 @@ button.secondary:disabled { opacity: 0.6; cursor: wait; }
 .admin-radios { display: flex; flex-direction: column; gap: 6px; }
 .admin-form .check-row { margin: 0; }
 .select-admin-link { font-size: 0.88rem; }
+
+/* ---------- motel de demonstracao ---------- */
+.demo-badge { background: rgba(224, 178, 90, 0.18); color: #f0cf8f; }
+.demo-banner {
+  margin: 0 0 18px; padding: 10px 14px; border-radius: 12px; font-size: 0.9rem;
+  background: rgba(224, 178, 90, 0.12); border: 1px solid rgba(224, 178, 90, 0.35); color: #f0cf8f;
+}
+.demo-banner a { color: inherit; text-decoration: underline; }
+.demo-create {
+  margin-top: 28px; padding: 20px 22px; border-radius: 16px; display: flex; flex-wrap: wrap; align-items: center;
+  gap: 14px 20px; justify-content: space-between; border: 1px dashed rgba(224, 178, 90, 0.4); background: rgba(255, 255, 255, 0.02);
+}
+.demo-create > div { flex: 1 1 320px; }
+.demo-create h2 { margin: 0 0 6px; font-size: 1.1rem; }
+.demo-create p { margin: 0; color: var(--muted); line-height: 1.55; }
+.demo-create .alert { flex-basis: 100%; margin: 0; }
+.demo-delete .alert { flex-basis: 100%; margin: 0; }

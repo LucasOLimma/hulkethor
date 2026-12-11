@@ -114,3 +114,18 @@ sem SQL. Só acrescenta; pode rodar de novo. O fim mostra como desfazer.
   conferência do turno (06) são criadas pelos gatilhos que já existem.
 - `platform_motels()`: lista resumida de todos os motéis (suítes, pessoas, donos), sem nenhum dado de hóspede.
 - O dono da plataforma **não** vira membro dos motéis: não vê reservas, caixa nem estoque de ninguém.
+
+## 11_motel_demonstracao.sql (precisa do 01 ao 10 antes)
+
+**Motel de demonstração** para apresentar o sistema. Rode o arquivo inteiro de uma vez; pode rodar de novo. O fim mostra
+como desfazer.
+- **Uma coluna nova e opcional** (justificativa no arquivo): `motels.is_demo` (padrão "não"). Uma trava no banco impede
+  mudar essa marca pelo site, então um motel real nunca vira "demonstração".
+- `demo_motel_create()`: só para quem já é **dono** de um motel real. Cria um motel **novo e separado**, marcado como
+  demonstração, com 3 categorias de suíte e kit padrão, 7 suítes, fornecedores e 19 produtos com entradas no estoque
+  (inclui alertas de mínimo e validade), ~60 reservas (14 dias de histórico pago, 2 hóspedes agora, próximas reservas e
+  2 pedidos do site), limpezas (histórico e 2 suítes em limpeza agora) e um turno fechado ontem. Um por pessoa: chamar
+  de novo devolve o mesmo motel.
+- `demo_motel_delete(motel)`: apaga o motel de demonstração inteiro. Recusa qualquer motel que não seja de demonstração.
+- **Nenhum dado dos motéis reais é lido para cópia, alterado ou apagado.** Testado localmente: criar, repetir, recusar a
+  recepção, recusar apagar um motel real e apagar tudo da demonstração.
