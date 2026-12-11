@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { can, requireMotel } from "@/lib/motel-access";
-import { PageHeader } from "@/components/app/page-header";
+import { PageHeader, StatCard } from "@/components/app/page-header";
 import { TimeChart } from "@/components/app/charts";
 import { formatCents } from "@/lib/periods";
 import { loadReport } from "@/lib/reports-data";
@@ -86,14 +86,14 @@ export default async function ReportsPage({
 
       {/* ---------- resumo ---------- */}
       <section className="kpi-row" aria-label="Resumo do período">
-        <Kpi value={formatCents(s.revenueCents)} label="Faturamento total" sub={`Hospedagem ${formatCents(s.stayCents)} + consumo ${formatCents(s.consumptionCents)}`} />
-        <Kpi value={int.format(s.reservations)} label="Reservas válidas" sub={`Ticket médio ${formatCents(s.averageTicketCents)}`} />
-        <Kpi
+        <StatCard value={formatCents(s.revenueCents)} label="Faturamento total" sub={`Hospedagem ${formatCents(s.stayCents)} + consumo ${formatCents(s.consumptionCents)}`} />
+        <StatCard value={int.format(s.reservations)} label="Reservas válidas" sub={`Ticket médio ${formatCents(s.averageTicketCents)}`} />
+        <StatCard
           value={`${Math.round(s.lossRate * 100)}%`}
           label="Perdas"
           sub={`${s.cancelled} cancelada${s.cancelled === 1 ? "" : "s"}, ${s.noShow} não ${s.noShow === 1 ? "veio" : "vieram"}`}
         />
-        <Kpi value={formatCents(s.receivedCents)} label="Recebido no caixa" sub="Pagamentos registrados no período" />
+        <StatCard value={formatCents(s.receivedCents)} label="Recebido no caixa" sub="Pagamentos registrados no período" />
       </section>
 
       <section className="content-card">
@@ -312,17 +312,6 @@ export default async function ReportsPage({
   );
 }
 
-function Kpi({ value, label, sub }: { value: string; label: string; sub?: string }) {
-  return (
-    <div className="kpi2">
-      <div className="kpi2-main">
-        <strong>{value}</strong>
-        <span>{label}</span>
-        {sub && <small>{sub}</small>}
-      </div>
-    </div>
-  );
-}
 
 function Share({ value }: { value: number }) {
   return (
